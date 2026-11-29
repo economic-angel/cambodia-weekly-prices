@@ -25,8 +25,8 @@ jobs:
       MAIL_TO: ${{ vars.MAIL_TO || secrets.MAIL_TO }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Fetch AMIS prices, check the data and rebuild the page
@@ -38,9 +38,14 @@ jobs:
           git add index.html data
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Weekly price update $(date -u +%Y-%m-%d)"
-          git push
+          # A re-run checks out the original commit, so bring in newer commits first
+          git pull --rebase -X theirs origin main
+          git push origin HEAD:main
       - name: Email the update result and data check
+        # A mail problem should not mark the price update as failed
+        continue-on-error: true
         run: python scripts/send_report.py
       - name: Email a failure notice
         if: failure()
+        continue-on-error: true
         run: python scripts/send_report.py --failed
