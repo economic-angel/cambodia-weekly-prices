@@ -2,7 +2,7 @@
   "week": "2026-11-16",
   "week_label": "11월 3주",
   "week_end": "2026-11-22",
-  "priced_series": 58,
+  "priced_series": 61,
   "series": 65,
   "thresholds": {
     "wow_pct": 30.0,
@@ -18,11 +18,6 @@
   ],
   "issues": {
     "missing": [
-      {
-        "item": "카사바(건조) (도매)",
-        "last_priced_week": "2026-11-02",
-        "last_price": 733
-      },
       {
         "item": "쌀(센 피도르) (소매)",
         "last_priced_week": "2026-10-19",
@@ -42,16 +37,6 @@
         "item": "벼 크롭01(생벼) (도매)",
         "last_priced_week": "2026-10-12",
         "last_price": 1000
-      },
-      {
-        "item": "옥수수 이삭(생) (도매)",
-        "last_priced_week": "2026-11-02",
-        "last_price": 600
-      },
-      {
-        "item": "옥수수 알곡(생) (도매)",
-        "last_priced_week": "2026-11-02",
-        "last_price": 810
       }
     ],
     "spike": [
@@ -75,6 +60,13 @@
         "cur": 3000,
         "change": -62.5,
         "days": 1
+      },
+      {
+        "item": "오이 (도매)",
+        "prev": 2000,
+        "cur": 1000,
+        "change": -50.0,
+        "days": 2
       },
       {
         "item": "오이 (소매)",
@@ -237,5 +229,5 @@
       "벼 센크롭(생벼) (도매)"
     ]
   },
-  "issue_count": 28
+  "issue_count": 26
 }
