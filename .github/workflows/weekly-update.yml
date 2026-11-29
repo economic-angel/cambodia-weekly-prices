@@ -44,8 +44,10 @@ jobs:
       - name: Email the update result and data check
         # A mail problem should not mark the price update as failed
         continue-on-error: true
-        run: python scripts/send_report.py
+        timeout-minutes: 4
+        run: python -u scripts/send_report.py
       - name: Email a failure notice
         if: failure()
         continue-on-error: true
+        timeout-minutes: 4
         run: python scripts/send_report.py --failed
