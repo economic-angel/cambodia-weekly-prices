@@ -104,13 +104,28 @@ def main():
     msg.set_content(text)
     msg.add_alternative(body_html, subtype="html")
     port = int(os.environ.get("SMTP_PORT") or 587)
+    user, pw = os.environ["SMTP_USER"].strip(), os.environ["SMTP_PASS"].replace(" ", "").strip()
     ctx = ssl.create_default_context()
-    if port == 465:
-        with smtplib.SMTP_SSL(host, port, context=ctx, timeout=60) as s:
-            s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.send_message(msg)
-    else:
-        with smtplib.SMTP(host, port, timeout=60) as s:
-            s.starttls(context=ctx); s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.send_message(msg)
+    last = None
+    for p in [port] + [q for q in (465, 587) if q != port]:
+        try:
+            s = smtplib.SMTP_SSL(host, p, context=ctx, timeout=60) if p == 465 else smtplib.SMTP(host, p, timeout=60)
+            with s:
+                code, banner = s.ehlo()
+                print(f"Port {p}: server says {banner.decode(errors='replace').splitlines()[0]}")
+                if p != 465:
+                    s.starttls(context=ctx); s.ehlo()
+                feats = s.esmtp_features.get("auth", "")
+                print(f"Port {p}: login methods {feats or '(none listed)'}; user looks like an email address: {'@' in user}")
+                s.login(user, pw)
+                s.send_message(msg)
+            last = None
+            break
+        except Exception as e:
+            last = e
+            print(f"Port {p}: {type(e).__name__}: {e}")
+    if last:
+        raise last
     print("Sent to", to, "-", subject)
 
 
