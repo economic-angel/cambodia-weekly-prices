@@ -15,8 +15,8 @@
 <meta property="og:locale" content="km_KH"><meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Kantumruy+Pro:wght@400..700&display=swap">
+<link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Kantumruy+Pro:wght@400..700&display=swap">
 <style>
 :root { --color-fg:#1d2430; --color-fg-muted:#5b6474; --color-bg:#ffffff; --color-panel:#f3f5f8; --color-border-line:#dde2ea;
   --font-anthropic-sans:system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -35,6 +35,11 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
 .dash-select { font:inherit; font-size:14px; color:var(--color-fg); background-color:var(--color-bg); border:1px solid var(--color-border-line); border-radius:6px; padding:6px 10px; min-width:9em; max-width:100%; }
 .pw-foot { margin-top:32px; padding-top:14px; border-top:1px solid var(--color-border-line); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); display:flex; flex-wrap:wrap; gap:6px 16px; }
 .pw-foot a { color:inherit; }
+
+.pw-dlbtn { font:inherit; font-size:var(--cds-font-size-caption); display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid var(--color-border-line); border-radius:var(--cds-radius); background:var(--color-bg); color:var(--color-fg); cursor:pointer; align-self:flex-end; }
+.pw-dlbtn:hover { background:var(--color-panel); }
+.pw-dlbtn:focus-visible { outline:2px solid var(--pw-down); outline-offset:2px; }
+.pw-dlbtn[aria-busy="true"] { opacity:.6; cursor:progress; }
 
 
 .pw { --pw-up: color-mix(in srgb, #d6336c 72%, var(--color-fg)); --pw-down: color-mix(in srgb, #3b5bdb 72%, var(--color-fg)); --pw-up-bg: color-mix(in srgb, #d6336c 12%, var(--color-panel)); --pw-down-bg: color-mix(in srgb, #3b5bdb 12%, var(--color-panel)); --pw-f-ko: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic"; --pw-f-en: "Inter Variable", Inter, "Segoe UI", Roboto; --pw-f-km: "Kantumruy Pro Variable", "Kantumruy Pro", "Noto Sans Khmer", "Khmer OS System", "Leelawadee UI"; --pw-sans: var(--pw-f-ko), var(--pw-f-en), var(--pw-f-km), var(--font-anthropic-sans), sans-serif; --pw-serif: var(--pw-sans); display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--pw-sans); color: var(--color-fg); }
@@ -139,6 +144,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
           <button type="button" class="pw-langbtn" data-setlang="en" lang="en" aria-pressed="false">English</button>
           <button type="button" class="pw-langbtn" data-setlang="ko" lang="ko" aria-pressed="true">한국어</button>
         </div>
+        <button type="button" class="pw-dlbtn" id="pw-dl"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span data-l="ko" lang="ko">이미지 저장 (JPG)</span><span data-l="en" lang="en" hidden>Save as image (JPG)</span><span data-l="km" lang="km" hidden>រក្សាទុកជារូបភាព (JPG)</span></button>
       </div>
       <p class="pw-eyebrow"><span data-l="ko" lang="ko">CAMAGRIMARKET(캄보디아 농림수산부 AMIS) 전국 시세 · 단위 리엘(KHR)/kg</span><span data-l="en" lang="en" hidden>CAMAGRIMARKET (MAFF AMIS) national prices · KHR per kg</span><span data-l="km" lang="km" hidden>តម្លៃថ្នាក់ជាតិ CAMAGRIMARKET (AMIS ក្រសួងកសិកម្ម) · ឯកតា៖ រៀល/គីឡូក្រាម</span></p>
     </div>
@@ -629,6 +635,47 @@ dash.calc('summary', {
 (function(){ var t; document.documentElement.lang = dash._state.lang; dash.render();
   window.addEventListener('resize', function(){ clearTimeout(t); t = setTimeout(dash.render, 150); });
   window.addEventListener('hashchange', function(){ var m = location.hash.match(/lang=(ko|en|km)/); if (m && m[1] !== dash._state.lang) dash.setParams({lang: m[1]}); });
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('pw-dl'); if (!btn) return;
+  var LIB = 'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';
+  function loadLib(){ return window.htmlToImage ? Promise.resolve() : new Promise(function(ok, no){ var s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function cps(node){ var set = new Set(), t = node.innerText + ' ' + Array.prototype.map.call(node.querySelectorAll('svg text'), function(e){ return e.textContent; }).join(' ');
+    for (var ch of t) set.add(ch.codePointAt(0)); return set; }
+  function hit(ur, set){ if (!ur) return true; return ur.split(',').some(function(p){ p = p.trim().replace(/^U\+/i, ''); var a, b;
+      if (p.indexOf('?') >= 0) { a = parseInt(p.replace(/\?/g, '0'), 16); b = parseInt(p.replace(/\?/g, 'F'), 16); }
+      else if (p.indexOf('-') >= 0) { var q = p.split('-'); a = parseInt(q[0], 16); b = parseInt(q[1], 16); } else { a = b = parseInt(p, 16); }
+      for (var c of set) if (c >= a && c <= b) return true; return false; }); }
+  function toData(url){ return fetch(url).then(function(r){ return r.blob(); }).then(function(bl){ return new Promise(function(ok){ var fr = new FileReader(); fr.onloadend = function(){ ok(fr.result); }; fr.readAsDataURL(bl); }); }); }
+  function fontCSS(node){ var set = cps(node), jobs = [];
+    Array.prototype.forEach.call(document.styleSheets, function(sh){ var rules; try { rules = sh.cssRules; } catch (e) { return; }
+      Array.prototype.forEach.call(rules || [], function(r){ if (r.type !== CSSRule.FONT_FACE_RULE || !hit(r.style.getPropertyValue('unicode-range'), set)) return;
+        var css = r.cssText, m = css.match(/url\(["']?([^"')]+)["']?\)/); if (!m) return;
+        var abs = new URL(m[1], sh.href || location.href).href;
+        jobs.push(toData(abs).then(function(d){ return css.replace(m[0], 'url(' + d + ')'); }, function(){ return ''; })); }); });
+    return Promise.all(jobs).then(function(a){ return a.join('\n'); }); }
+  function week(){ var s = document.getElementById('f-week'); var o = s && s.options[s.selectedIndex]; return (o ? o.value : '').replace(/[^0-9-]/g, '') || 'latest'; }
+  btn.addEventListener('click', function(){
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    var page = document.querySelector('.pw-page'), trend = document.getElementById('trend'), hide = [];
+    for (var n = trend.nextElementSibling; n; n = n.nextElementSibling) hide.push(n);
+    hide = hide.concat(Array.prototype.slice.call(page.querySelectorAll('.pw-foot, .pw-lang, .pw-dlbtn, .pw-tip')));
+    var prev = hide.map(function(el){ return el.style.display; });
+    function restore(){ hide.forEach(function(el, i){ el.style.display = prev[i]; }); btn.removeAttribute('aria-busy'); }
+    loadLib().then(function(){ return document.fonts.ready; }).then(function(){
+      hide.forEach(function(el){ el.style.display = 'none'; });
+      return fontCSS(page);
+    }).then(function(css){
+      return window.htmlToImage.toJpeg(page, { quality: 0.92, pixelRatio: 2, backgroundColor: getComputedStyle(document.body).backgroundColor, fontEmbedCSS: css });
+    }).then(function(url){
+      restore();
+      var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '_' + (dash._state.lang || 'ko') + '.jpg';
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function(e){ restore(); console.error(e); btn.title = 'Image could not be created. Please try again.'; });
+  });
 })();
 </script>
 </body>
