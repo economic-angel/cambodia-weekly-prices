@@ -649,13 +649,22 @@ dash.calc('summary', {
       else if (p.indexOf('-') >= 0) { var q = p.split('-'); a = parseInt(q[0], 16); b = parseInt(q[1], 16); } else { a = b = parseInt(p, 16); }
       for (var c of set) if (c >= a && c <= b) return true; return false; }); }
   function toData(url){ return fetch(url).then(function(r){ return r.blob(); }).then(function(bl){ return new Promise(function(ok){ var fr = new FileReader(); fr.onloadend = function(){ ok(fr.result); }; fr.readAsDataURL(bl); }); }); }
-  function fontCSS(node){ var set = cps(node), jobs = [];
-    Array.prototype.forEach.call(document.styleSheets, function(sh){ var rules; try { rules = sh.cssRules; } catch (e) { return; }
-      Array.prototype.forEach.call(rules || [], function(r){ if (r.type !== CSSRule.FONT_FACE_RULE || !hit(r.style.getPropertyValue('unicode-range'), set)) return;
-        var css = r.cssText, m = css.match(/url\(["']?([^"')]+)["']?\)/); if (!m) return;
-        var abs = new URL(m[1], sh.href || location.href).href;
-        jobs.push(toData(abs).then(function(d){ return css.replace(m[0], 'url(' + d + ')'); }, function(){ return ''; })); }); });
-    return Promise.all(jobs).then(function(a){ return a.join('\n'); }); }
+  var sheetCache = {};
+  function sheetText(href){ if (!sheetCache[href]) sheetCache[href] = fetch(href, { mode: 'cors', credentials: 'omit' }).then(function(r){ return r.ok ? r.text() : ''; }).catch(function(){ return ''; }); return sheetCache[href]; }
+  var fontCache = {};
+  function fontData(url){ if (!fontCache[url]) fontCache[url] = toData(url).catch(function(){ return null; }); return fontCache[url]; }
+  function fontCSS(node){ var set = cps(node);
+    var hrefs = Array.prototype.map.call(document.querySelectorAll('link[rel="stylesheet"]'), function(l){ return l.href; }).filter(function(h){ return /fonts\.googleapis\.com|pretendard/.test(h); });
+    return Promise.all(hrefs.map(function(h){ return sheetText(h).then(function(t){
+      var blocks = t.match(/@font-face\s*\{[^}]*\}/g) || [];
+      return Promise.all(blocks.map(function(blk){
+        var ur = (blk.match(/unicode-range\s*:\s*([^;}]+)/) || [])[1];
+        if (!hit(ur, set)) return '';
+        var m = blk.match(/url\(\s*["']?([^"')]+)["']?\s*\)/); if (!m) return '';
+        return fontData(new URL(m[1], h).href).then(function(d){ return d ? blk.replace(m[0], 'url(' + d + ')') : ''; });
+      }));
+    }); })).then(function(a){ return [].concat.apply([], a).filter(Boolean).join('\n'); });
+  }
   function week(){ var s = document.getElementById('f-week'); var o = s && s.options[s.selectedIndex]; return (o ? o.value : '').replace(/[^0-9-]/g, '') || 'latest'; }
   btn.addEventListener('click', function(){
     if (btn.getAttribute('aria-busy') === 'true') return;
@@ -675,9 +684,11 @@ dash.calc('summary', {
       dash.render();
       return frame();
     }).then(function(){ return fontCSS(page); }).then(function(css){
-      return window.htmlToImage.toJpeg(page, { quality: 0.92, pixelRatio: 2, width: page.offsetWidth, height: page.offsetHeight,
+      var opt = { quality: 0.92, pixelRatio: 2, width: page.offsetWidth, height: page.offsetHeight,
         style: { margin: '0', width: page.offsetWidth + 'px', maxWidth: 'none' },
-        backgroundColor: getComputedStyle(document.body).backgroundColor, fontEmbedCSS: css });
+        backgroundColor: getComputedStyle(document.body).backgroundColor, fontEmbedCSS: css };
+      // The first render lets the browser decode the embedded fonts; the second one uses them.
+      return window.htmlToImage.toJpeg(page, opt).then(function(){ return window.htmlToImage.toJpeg(page, opt); });
     }).then(function(url){
       restore();
       var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '_' + (dash._state.lang || 'ko') + '.jpg';
