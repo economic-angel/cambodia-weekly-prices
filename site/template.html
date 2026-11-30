@@ -36,6 +36,9 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
 .pw-foot { margin-top:32px; padding-top:14px; border-top:1px solid var(--color-border-line); font-size:var(--cds-font-size-caption); color:var(--color-fg-muted); display:flex; flex-wrap:wrap; gap:6px 16px; }
 .pw-foot a { color:inherit; }
 
+.pw-sechead { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap: var(--cds-gap-sm); }
+.pw-xlbtn { align-self:center; }
+
 .pw-dlbtn { font:inherit; font-size:var(--cds-font-size-caption); display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid var(--color-border-line); border-radius:var(--cds-radius); background:var(--color-bg); color:var(--color-fg); cursor:pointer; align-self:flex-end; }
 .pw-dlbtn:hover { background:var(--color-panel); }
 .pw-dlbtn:focus-visible { outline:2px solid var(--pw-down); outline-offset:2px; }
@@ -200,7 +203,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
   </section>
 
   <section class="pw-sec" id="price-table">
-    <h2><span data-l="ko" lang="ko">주간·월평균 가격표</span><span data-l="en" lang="en" hidden>Weekly and monthly average prices</span><span data-l="km" lang="km" hidden>តារាងតម្លៃប្រចាំសប្តាហ៍ និងមធ្យមប្រចាំខែ</span></h2>
+    <div class="pw-sechead"><h2><span data-l="ko" lang="ko">주간·월평균 가격표</span><span data-l="en" lang="en" hidden>Weekly and monthly average prices</span><span data-l="km" lang="km" hidden>តារាងតម្លៃប្រចាំសប្តាហ៍ និងមធ្យមប្រចាំខែ</span></h2><button type="button" class="pw-dlbtn pw-xlbtn" id="pw-xl"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span data-l="ko" lang="ko">엑셀 다운로드</span><span data-l="en" lang="en" hidden>Download Excel</span><span data-l="km" lang="km" hidden>ទាញយក Excel</span></button></div>
     <div class="pw-tview" id="table-view" role="group" aria-label="Table view">
       <button type="button" class="pw-tvbtn" data-tview="short" aria-pressed="true"><span data-l="ko" lang="ko">단기</span><span data-l="en" lang="en" hidden>Short term</span><span data-l="km" lang="km" hidden>រយៈពេលខ្លី</span></button>
       <button type="button" class="pw-tvbtn" data-tview="long" aria-pressed="false"><span data-l="ko" lang="ko">장기</span><span data-l="en" lang="en" hidden>Long term</span><span data-l="km" lang="km" hidden>រយៈពេលវែង</span></button>
@@ -750,6 +753,75 @@ dash.calc('summary', {
       var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '.jpg';
       document.body.appendChild(a); a.click(); a.remove();
     }).catch(function(e){ restore(); console.error(e); btn.title = 'Image could not be created. Please try again.'; });
+  });
+})();
+</script>
+<script>
+(function(){
+  var btn = document.getElementById('pw-xl'); if (!btn) return;
+  var LIB = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  function loadLib(){ return window.XLSX ? Promise.resolve() : new Promise(function(ok, no){ var s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  var TX = {
+    ko: { title: '캄보디아 주간 농산물 가격', wp: '도매', rp: '소매', unit: '단위: 리엘(KHR)/kg (달걀·과일 등 일부는 개당)',
+          src: '자료: AMIS(캄보디아 농림수산부, 전국 시세) · ARDB(프놈펜 시장, 카이란·피망·흰 콜리플라워·고추)', made: '작성: KOICA 평화마을 PMC (World Vision · NEWMA)',
+          cols: ['분류', '품목', '2주 전', '전주', '금주', '전주 대비', '이번 달 평균', '월평균 대비', '전월 평균', '전월 대비', '전년 동주', '전년 대비', '평년', '평년 대비', '조사일수', '자료원'] },
+    en: { title: 'Cambodia weekly farm prices', wp: 'Wholesale', rp: 'Retail', unit: 'Unit: riel (KHR) per kg (some items per piece)',
+          src: 'Sources: AMIS (MAFF, national prices) · ARDB (Phnom Penh markets: Khmer kale, bell pepper, white cauliflower, chili)', made: 'Prepared by KOICA Peace Village PMC (World Vision · NEWMA)',
+          cols: ['Category', 'Item', '2 weeks ago', 'Last week', 'This week', 'vs last week', 'This month avg', 'vs month avg', 'Last month avg', 'vs last month', 'Same week last year', 'vs last year', 'Normal (5-yr)', 'vs normal', 'Days priced', 'Source'] },
+    km: { title: 'តម្លៃកសិផលប្រចាំសប្តាហ៍នៅកម្ពុជា', wp: 'លក់ដុំ', rp: 'លក់រាយ', unit: 'ឯកតា៖ រៀល (KHR) ក្នុងមួយគីឡូក្រាម',
+          src: 'ប្រភព៖ AMIS (ក្រសួងកសិកម្ម តម្លៃទូទាំងប្រទេស) · ARDB (ផ្សារភ្នំពេញ)', made: 'រៀបចំដោយ KOICA Peace Village PMC (World Vision · NEWMA)',
+          cols: ['ប្រភេទ', 'មុខទំនិញ', '២សប្តាហ៍មុន', 'សប្តាហ៍មុន', 'សប្តាហ៍នេះ', 'ធៀបសប្តាហ៍មុន', 'មធ្យមខែនេះ', 'ធៀបមធ្យមខែ', 'មធ្យមខែមុន', 'ធៀបខែមុន', 'សប្តាហ៍ដូចគ្នាឆ្នាំមុន', 'ធៀបឆ្នាំមុន', 'មធ្យម៥ឆ្នាំ', 'ធៀបមធ្យម', 'ចំនួនថ្ងៃ', 'ប្រភព'] }
+  };
+  var CATS = { '채소': { ko: '채소', en: 'Vegetables', km: 'បន្លែ' }, '과일': { ko: '과일', en: 'Fruits', km: 'ផ្លែឈើ' }, '곡물·두류': { ko: '곡물·두류', en: 'Cereals and pulses', km: 'ធញ្ញជាតិ' }, '기타작물': { ko: '기타작물', en: 'Other crops', km: 'ដំណាំផ្សេងៗទៀត' } };
+  function nm(r, L){ return (L === 'en' ? r.item_en : L === 'km' ? r.item_km : r.item) || r.item; }
+  function pc(v){ return v == null ? null : v / 100; }
+  function ardbRows(type, week, weeks){
+    var a = dash.data('ardb'); if (a.status !== 'ok') return [];
+    var i = weeks.indexOf(week), out = [], by = {};
+    (a.data || []).forEach(function(r){ if (r.type === type) { (by[r.code] = by[r.code] || {})[r.week] = r; } });
+    Object.keys(by).forEach(function(code){ var w = by[code], c = w[week]; if (!c) return;
+      var p = i > 0 ? w[weeks[i - 1]] : null, p2 = i > 1 ? w[weeks[i - 2]] : null;
+      out.push({ cat: '채소', item: c.item, item_en: c.item_en, item_km: c.item_km, prev2: p2 ? p2.price : null, prev: p ? p.price : null, cur: c.price,
+        wow: p && p.price ? Math.round((c.price / p.price - 1) * 1000) / 10 : null, days: c.days, src: 'ARDB' }); });
+    return out;
+  }
+  function sheet(rows, L, label, typeName){
+    var t = TX[L];
+    var aoa = [[t.title + ' — ' + label + ' · ' + typeName], [t.unit], [t.src], [], t.cols];
+    rows.forEach(function(r){ aoa.push([(CATS[r.cat] || {})[L] || r.cat, nm(r, L), r.prev2, r.prev, r.cur, pc(r.wow), r.m_cur, pc(r.vsm), r.m_prev, pc(r.mom), r.ly, pc(r.yoy), r.normal, pc(r.vsn), r.days, r.src || 'AMIS']); });
+    aoa.push([], [t.made]);
+    var ws = XLSX.utils.aoa_to_sheet(aoa);
+    var pctCols = [5, 7, 9, 11, 13], numCols = [2, 3, 4, 6, 8, 10, 12];
+    for (var R = 5; R < 5 + rows.length; R++) {
+      pctCols.forEach(function(C){ var c = ws[XLSX.utils.encode_cell({ r: R, c: C })]; if (c && typeof c.v === 'number') c.z = '+0.0%;-0.0%;0.0%'; });
+      numCols.forEach(function(C){ var c = ws[XLSX.utils.encode_cell({ r: R, c: C })]; if (c && typeof c.v === 'number') c.z = '#,##0'; });
+    }
+    ws['!cols'] = [{ wch: 12 }, { wch: 24 }].concat(t.cols.slice(2).map(function(){ return { wch: 12 }; }));
+    ws['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 4, c: 0 }, e: { r: 4 + rows.length, c: t.cols.length - 1 } }) };
+    return ws;
+  }
+  function fileWeek(v){ if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'latest';
+    var d = new Date(v + 'T00:00:00Z'), M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return d.getUTCFullYear() + '-' + M[d.getUTCMonth()] + '-W' + (Math.floor((d.getUTCDate() - 1) / 7) + 1); }
+  btn.addEventListener('click', function(){
+    if (btn.getAttribute('aria-busy') === 'true') return;
+    btn.setAttribute('aria-busy', 'true');
+    loadLib().then(function(){
+      var st = dash.params(), L = st.lang || 'ko', t = TX[L];
+      var sel = document.getElementById('f-week'), opt = sel && sel.options[sel.selectedIndex];
+      var week = opt ? opt.value : '', label = opt ? opt.textContent : '';
+      var w = dash.data('weekly'), weeks = Array.from(new Set((w.data || []).map(function(r){ return r.week; }))).sort();
+      if (weeks.indexOf(week) < 0) week = weeks[weeks.length - 1];
+      var wb = XLSX.utils.book_new();
+      [['도매', t.wp], ['소매', t.rp]].forEach(function(ty){
+        dash.setParams({ type: ty[0] });
+        var rows = (dash.data('cmp').data || []).slice().concat(ardbRows(ty[0], week, weeks));
+        XLSX.utils.book_append_sheet(wb, sheet(rows, L, label, ty[1]), ty[1]);
+      });
+      dash.setParams({ type: st.type });
+      XLSX.writeFile(wb, 'cambodia-weekly-prices_' + fileWeek(week) + '.xlsx');
+    }).catch(function(e){ console.error(e); btn.title = 'Excel file could not be created. Please try again.'; })
+      .then(function(){ btn.removeAttribute('aria-busy'); });
   });
 })();
 </script>
