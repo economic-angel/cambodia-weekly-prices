@@ -177,7 +177,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
   <section class="pw-sec" id="key-items">
     <h2><span data-l="ko" lang="ko">주요 채소 금주 가격</span><span data-l="en" lang="en" hidden>Key vegetables this week</span><span data-l="km" lang="km" hidden>តម្លៃបន្លែសំខាន់ៗ សប្តាហ៍នេះ</span></h2>
     <div class="pw-keys" data-draw="keycards" data-source="cmp"></div>
-    <p class="pw-note"><span data-l="ko" lang="ko">앞의 9개는 AC–바이어 1단계 협약 작물(멜론 제외)입니다. AMIS에 없는 카이란·피망·흰 콜리플라워·고추는 ARDB 프놈펜 시장 일일가격의 주간 평균이며, 노란 콜리플라워·방울토마토는 조사 자료가 없습니다.</span><span data-l="en" lang="en" hidden>The first nine are the crops in the Phase 1 AC–buyer agreement (melon left out). Khmer kale, bell pepper, white cauliflower and chili are not in AMIS, so they show weekly averages of ARDB daily Phnom Penh market prices; yellow cauliflower and cherry tomato are not surveyed by either source.</span><span data-l="km" lang="km" hidden>មុខទំនិញ ៩ ដំបូង ជាដំណាំក្នុងកិច្ចព្រមព្រៀង AC–អ្នកទិញ ដំណាក់កាលទី១ (លើកលែងតែត្រសក់ស្រូវ)។ ដើមខាត់ណា ម្ទេសប្លោក ផ្កាខាត់ណាស និងម្ទេស មិនមានក្នុង AMIS ទេ ដូច្នេះបង្ហាញតម្លៃមធ្យមប្រចាំសប្តាហ៍ ពីតម្លៃប្រចាំថ្ងៃនៃផ្សារភ្នំពេញរបស់ ARDB។ ផ្កាខាត់ណាលឿង និងប៉េងប៉ោះតូច មិនមានទិន្នន័យទេ។</span></p>
+    <p class="pw-note"><span data-l="ko" lang="ko">앞의 7개는 AC–바이어 1단계 협약 작물 중 가격 자료가 있는 작물입니다. AMIS에 없는 카이란·피망·흰 콜리플라워·고추는 ARDB 프놈펜 시장 일일가격의 주간 평균입니다.</span><span data-l="en" lang="en" hidden>The first seven are the Phase 1 AC–buyer agreement crops that have price data. Khmer kale, bell pepper, white cauliflower and chili are not in AMIS, so they show weekly averages of ARDB daily Phnom Penh market prices.</span><span data-l="km" lang="km" hidden>មុខទំនិញ ៧ ដំបូង ជាដំណាំក្នុងកិច្ចព្រមព្រៀង AC–អ្នកទិញ ដំណាក់កាលទី១ ដែលមានទិន្នន័យតម្លៃ។ ដើមខាត់ណា ម្ទេសប្លោក ផ្កាខាត់ណាស និងម្ទេស មិនមានក្នុង AMIS ទេ ដូច្នេះបង្ហាញតម្លៃមធ្យមប្រចាំសប្តាហ៍ ពីតម្លៃប្រចាំថ្ងៃនៃផ្សារភ្នំពេញរបស់ ARDB។</span></p>
   </section>
 
   <section class="pw-sec" id="trend">
@@ -344,12 +344,10 @@ dash.calc('summary', {
 });
 
 (function () {
-  // Priority crops of the AC–buyer agreement (Phase 1, melon left out: no price source), then the other key vegetables.
+  // Priority crops of the AC–buyer agreement (Phase 1; melon, yellow cauliflower and cherry tomato left out: no price source), then the other key vegetables.
   const KEY_ITEMS = [
     { amis: '20003' }, { amis: '20010' }, { amis: '20005' },
     { ardb: 'ardb-kale', icon: 'kale' }, { ardb: 'ardb-bellpepper', icon: 'bellpepper' },
-    { none: { ko: '노란 콜리플라워', en: 'Yellow cauliflower', km: 'ផ្កាខាត់ណាលឿង' }, icon: 'ycauli' },
-    { none: { ko: '방울토마토', en: 'Cherry tomato', km: 'ប៉េងប៉ោះតូច' }, icon: 'tomato' },
     { ardb: 'ardb-cauliflower', icon: 'cauli' }, { ardb: 'ardb-chili', icon: 'chili' },
     { amis: '20008' }, { amis: '20002' }, { amis: '20011' },
   ];
@@ -540,7 +538,7 @@ dash.calc('summary', {
     box.replaceChildren();
     if (c.status !== 'ok') return;
     for (const k of KEY_ITEMS) {
-      const pri = KEY_ITEMS.indexOf(k) < 9;
+      const pri = KEY_ITEMS.indexOf(k) < 7;
       const card = document.createElement('div'); card.className = 'pw-key' + (pri ? ' is-priority' : '');
       const top = document.createElement('div'); top.className = 'pw-key-top';
       const info = document.createElement('div'); info.className = 'pw-key-info';
