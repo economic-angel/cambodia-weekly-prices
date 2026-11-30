@@ -133,6 +133,8 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
 .pw-key.is-empty { background: var(--color-bg); border-style: dashed; }
 .pw-key-price.pw-key-none { font-size: var(--cds-font-size-body); font-weight: 500; color: var(--color-fg-muted); }
 .pw-key.is-empty .pw-ico { opacity: .55; }
+.pw-srctag { display: inline-block; margin-left: 6px; padding: 0 5px; border: 1px solid var(--color-border-line); border-radius: 4px; font-size: 10px; color: var(--color-fg-muted); vertical-align: 1px; }
+.pw-table tr.pw-keyrow td:first-child { font-weight: var(--cds-font-weight-medium); }
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -521,6 +523,28 @@ dash.calc('summary', {
   dash.draw('uplist', udList(1));
   dash.draw('downlist', udList(-1));
 
+  const KEY_ORDER = KEY_ITEMS.map((k) => k.amis || k.ardb).filter(Boolean);
+  const ardbFull = (code) => {
+    const a = dash.data('ardb'); const wi = weekInfo();
+    if (a.status !== 'ok' || !wi) return null;
+    const type = params().type === '소매' ? '소매' : '도매';
+    const by = {}; (a.data || []).forEach((r) => { if (r.code === code && r.type === type) by[r.week] = r; });
+    const c = by[wi.week]; if (!c) return null;
+    const p = wi.i > 0 ? by[wi.weeks[wi.i - 1]] : null, p2 = wi.i > 1 ? by[wi.weeks[wi.i - 2]] : null;
+    return { key: c.key, code, cat: '채소', item: c.item, item_en: c.item_en, item_km: c.item_km, src: 'ARDB',
+      prev2: p2 ? p2.price : null, prev: p ? p.price : null, cur: c.price,
+      wow: p && p.price > 0 ? Math.round((c.price / p.price - 1) * 1000) / 10 : null, days: c.days };
+  };
+  // table rows: key vegetables first (in the card order, ARDB crops included), then the rest in the usual order
+  const tableRows = () => {
+    const rows = filtered(); if (!rows) return null;
+    const cat = params().cat || '';
+    const extra = (!cat || cat === '채소') ? KEY_ITEMS.filter((k) => k.ardb).map((k) => ardbFull(k.ardb)).filter(Boolean) : [];
+    const all = rows.concat(extra);
+    const catOrder = { '채소': 0, '과일': 1, '기타작물': 2, '곡물·두류': 3 };
+    const ki = (r) => { const i = KEY_ORDER.indexOf(r.code); return i < 0 ? 999 : i; };
+    return all.map((r, i) => [r, i]).sort((a, b) => (catOrder[a[0].cat] - catOrder[b[0].cat]) || (ki(a[0]) - ki(b[0])) || (a[1] - b[1])).map((x) => x[0]);
+  };
   const svgIcon = (k) => { const s = document.createElement('span'); s.className = 'pw-ico pw-key-ico'; s.setAttribute('aria-hidden', 'true');
     s.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" focusable="false">' + ICON_SVG[k] + '</svg>'; return s; };
   const ardbRow = (code) => {
@@ -578,7 +602,7 @@ dash.calc('summary', {
   dash.draw('h2w', (el) => { const wi = weekInfo(); el.textContent = wi && wi.i > 1 ? '(' + weekLabel(wi.weeks[wi.i - 2]) + ')' : '—'; });
 
   dash.draw('tbody', (tb) => {
-    const rows = filtered();
+    const rows = tableRows();
     tb.replaceChildren();
     if (!rows) return;
     let cat = null;
@@ -588,7 +612,7 @@ dash.calc('summary', {
     for (const r of rows) {
       if (r.cat !== cat) { cat = r.cat; const g = document.createElement('tr'); g.className = 'pw-grp'; const td = document.createElement('td'); td.colSpan = ncols; td.textContent = catName(cat); g.append(td); tb.append(g); }
       const row = document.createElement('tr'); row.setAttribute('data-key', encodeURIComponent(r.key));
-      const n = document.createElement('td'); n.textContent = itemName(r); n.className = 'pw-c-b'; row.append(n);
+      const n = document.createElement('td'); n.textContent = itemName(r); n.className = 'pw-c-b'; if (r.src) n.append(span(r.src, {}, 'pw-srctag')); if (KEY_ORDER.includes(r.code)) row.className = 'pw-keyrow'; row.append(n);
       for (const [f, fm, c, grp] of cols) {
         const td = document.createElement('td'); td.textContent = fm(r[f]);
         td.className = 'pw-c-' + grp + (c === 'chg' ? (cls(r[f]) ? ' ' + cls(r[f]) : '') : c ? ' ' + c : '');
@@ -781,7 +805,7 @@ dash.calc('summary', {
     (a.data || []).forEach(function(r){ if (r.type === type) { (by[r.code] = by[r.code] || {})[r.week] = r; } });
     Object.keys(by).forEach(function(code){ var w = by[code], c = w[week]; if (!c) return;
       var p = i > 0 ? w[weeks[i - 1]] : null, p2 = i > 1 ? w[weeks[i - 2]] : null;
-      out.push({ cat: '채소', item: c.item, item_en: c.item_en, item_km: c.item_km, prev2: p2 ? p2.price : null, prev: p ? p.price : null, cur: c.price,
+      out.push({ code: code, cat: '채소', item: c.item, item_en: c.item_en, item_km: c.item_km, prev2: p2 ? p2.price : null, prev: p ? p.price : null, cur: c.price,
         wow: p && p.price ? Math.round((c.price / p.price - 1) * 1000) / 10 : null, days: c.days, src: 'ARDB' }); });
     return out;
   }
@@ -815,7 +839,13 @@ dash.calc('summary', {
       var wb = XLSX.utils.book_new();
       [['도매', t.wp], ['소매', t.rp]].forEach(function(ty){
         dash.setParams({ type: ty[0] });
-        var rows = (dash.data('cmp').data || []).slice().concat(ardbRows(ty[0], week, weeks));
+        var KEY = ['20003', '20010', '20005', 'ardb-kale', 'ardb-bellpepper', 'ardb-cauliflower', 'ardb-chili', '20008', '20002', '20011'];
+        var CO = { '채소': 0, '과일': 1, '기타작물': 2, '곡물·두류': 3 };
+        var ki = function(r){ var i = KEY.indexOf(r.code); return i < 0 ? 999 : i; };
+        var rows = (dash.data('cmp').data || []).slice().concat(ardbRows(ty[0], week, weeks))
+          .map(function(r, i){ return [r, i]; })
+          .sort(function(a, b){ return (CO[a[0].cat] - CO[b[0].cat]) || (ki(a[0]) - ki(b[0])) || (a[1] - b[1]); })
+          .map(function(x){ return x[0]; });
         XLSX.utils.book_append_sheet(wb, sheet(rows, L, label, ty[1]), ty[1]);
       });
       dash.setParams({ type: st.type });
