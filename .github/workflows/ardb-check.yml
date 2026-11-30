@@ -11,8 +11,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Can the runner reach ARDB?
+        run: |
+          getent hosts www.ardb.com.kh || echo "DNS failed"
+          curl -sS -m 30 -o /dev/null -w "listing: HTTP %{http_code} in %{time_total}s\n" https://www.ardb.com.kh/publication/commodity-prices/ || echo "curl failed"
+          curl -sS -m 30 -o /dev/null -w "home: HTTP %{http_code} in %{time_total}s\n" https://www.ardb.com.kh/ || echo "curl home failed"
       - run: pip install pdfplumber==0.11.4
       - name: Parse the latest ARDB PDFs (no commit)
+        timeout-minutes: 8
         run: |
           python -u scripts/ardb.py
           python - <<'PY'

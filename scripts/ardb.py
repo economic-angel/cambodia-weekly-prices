@@ -23,7 +23,10 @@ import sys
 import time
 import unicodedata
 import urllib.parse
+import socket
 import urllib.request
+
+socket.setdefaulttimeout(60)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIST = "https://www.ardb.com.kh/publication/commodity-prices/"
