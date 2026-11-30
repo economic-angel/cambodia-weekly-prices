@@ -664,12 +664,20 @@ dash.calc('summary', {
     for (var n = trend.nextElementSibling; n; n = n.nextElementSibling) hide.push(n);
     hide = hide.concat(Array.prototype.slice.call(page.querySelectorAll('.pw-foot, .pw-lang, .pw-dlbtn, .pw-tip')));
     var prev = hide.map(function(el){ return el.style.display; });
-    function restore(){ hide.forEach(function(el, i){ el.style.display = prev[i]; }); btn.removeAttribute('aria-busy'); }
+    var restore = function(){ hide.forEach(function(el, i){ el.style.display = prev[i]; }); btn.removeAttribute('aria-busy'); };
+    var W = 1100, pw = page.style.width, pmw = page.style.maxWidth;
+    function frame(){ return new Promise(function(ok){ requestAnimationFrame(function(){ requestAnimationFrame(ok); }); }); }
+    var baseRestore = restore;
+    restore = function(){ page.style.width = pw; page.style.maxWidth = pmw; baseRestore(); dash.render(); };
     loadLib().then(function(){ return document.fonts.ready; }).then(function(){
       hide.forEach(function(el){ el.style.display = 'none'; });
-      return fontCSS(page);
-    }).then(function(css){
-      return window.htmlToImage.toJpeg(page, { quality: 0.92, pixelRatio: 2, backgroundColor: getComputedStyle(document.body).backgroundColor, fontEmbedCSS: css });
+      page.style.width = W + 'px'; page.style.maxWidth = W + 'px';
+      dash.render();
+      return frame();
+    }).then(function(){ return fontCSS(page); }).then(function(css){
+      return window.htmlToImage.toJpeg(page, { quality: 0.92, pixelRatio: 2, width: page.offsetWidth, height: page.offsetHeight,
+        style: { margin: '0', width: page.offsetWidth + 'px', maxWidth: 'none' },
+        backgroundColor: getComputedStyle(document.body).backgroundColor, fontEmbedCSS: css });
     }).then(function(url){
       restore();
       var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '_' + (dash._state.lang || 'ko') + '.jpg';
