@@ -665,7 +665,10 @@ dash.calc('summary', {
       }));
     }); })).then(function(a){ return [].concat.apply([], a).filter(Boolean).join('\n'); });
   }
-  function week(){ var s = document.getElementById('f-week'); var o = s && s.options[s.selectedIndex]; return (o ? o.value : '').replace(/[^0-9-]/g, '') || 'latest'; }
+  function week(){ var s = document.getElementById('f-week'); var o = s && s.options[s.selectedIndex]; var v = o ? o.value : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'latest';
+    var d = new Date(v + 'T00:00:00Z'), M = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    return d.getUTCFullYear() + '-' + M[d.getUTCMonth()] + '-W' + (Math.floor((d.getUTCDate() - 1) / 7) + 1); }
   btn.addEventListener('click', function(){
     if (btn.getAttribute('aria-busy') === 'true') return;
     btn.setAttribute('aria-busy', 'true');
@@ -691,7 +694,7 @@ dash.calc('summary', {
       return window.htmlToImage.toJpeg(page, opt).then(function(){ return window.htmlToImage.toJpeg(page, opt); });
     }).then(function(url){
       restore();
-      var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '_' + (dash._state.lang || 'ko') + '.jpg';
+      var a = document.createElement('a'); a.href = url; a.download = 'cambodia-weekly-prices_' + week() + '.jpg';
       document.body.appendChild(a); a.click(); a.remove();
     }).catch(function(e){ restore(); console.error(e); btn.title = 'Image could not be created. Please try again.'; });
   });
