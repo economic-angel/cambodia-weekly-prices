@@ -50,7 +50,8 @@ def norm(s):
 def get(url, tries=4):
     for i in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+            safe = urllib.parse.quote(url, safe=":/%?=&#")  # file names are in Khmer
+            with urllib.request.urlopen(urllib.request.Request(safe, headers=UA), timeout=60) as r:
                 return r.read()
         except Exception as e:
             if i == tries - 1:
