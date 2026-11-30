@@ -658,21 +658,29 @@ dash.calc('summary', {
     }).on('pointerleave', () => tip.attr('hidden', ''));
   });
 
+  // weekly series for the trend chart: AMIS plus the ARDB crops (ARDB has this year's prices only)
+  const trendData = () => {
+    const w = dash.data('weekly'); if (w.status !== 'ok') return w;
+    const a = dash.data('ardb');
+    return { status: 'ok', data: w.data.concat(a.status === 'ok' ? (a.data || []).map((r) => Object.assign({ last_year: null, normal: null }, r)) : []) };
+  };
   dash.draw('itemsel', (sel) => {
-    const w = dash.data('weekly');
+    const w = trendData();
     if (w.status !== 'ok') { sel.replaceChildren(); return; }
     const type = params().type === '소매' ? '소매' : '도매';
     const items = new Map();
     for (const r of w.data) if (r.type === type && !items.has(r.code)) items.set(r.code, r);
-    const list = Array.from(items.values()).sort((a, b) => a.order - b.order);
-    sel.replaceChildren(...list.map((r) => new Option(catName(r.cat) + ' · ' + itemName(r), r.code)));
+    const catOrder = { '채소': 0, '과일': 1, '기타작물': 2, '곡물·두류': 3 };
+    const ki = (r) => { const i = KEY_ORDER.indexOf(r.code); return i < 0 ? 999 : i; };
+    const list = Array.from(items.values()).sort((a, b) => (ki(a) - ki(b)) || (catOrder[a.cat] - catOrder[b.cat]) || (a.order - b.order));
+    sel.replaceChildren(...list.map((r) => new Option(catName(r.cat) + ' · ' + itemName(r) + (r.source ? ' (' + r.source + ')' : ''), r.code)));
     const cur = params().item && items.has(params().item) ? params().item : (items.has('20003') ? '20003' : (list[0] || {}).code);
     sel.value = cur || '';
     sel.onchange = () => dash.setParams({ item: sel.value });
   });
 
   dash.draw('trend', (box) => {
-    const w = dash.data('weekly');
+    const w = trendData();
     d3.select(box).selectAll('*').remove();
     if (w.status === 'error') { box.textContent = tr('failed'); return; }
     if (w.status !== 'ok') return;
