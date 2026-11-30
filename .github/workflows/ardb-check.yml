@@ -1,0 +1,24 @@
+name: ARDB check (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install pdfplumber==0.11.4
+      - name: Parse the latest ARDB PDFs (no commit)
+        run: |
+          python -u scripts/ardb.py
+          python - <<'PY'
+          import json
+          d = json.load(open("data/ardb_daily.json"))
+          for k, v in d.items():
+              if k.startswith("ardb-"):
+                  print(k, len(v), "days:", dict(list(sorted(v.items()))[-6:]))
+          PY
