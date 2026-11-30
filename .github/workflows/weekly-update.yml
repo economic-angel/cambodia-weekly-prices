@@ -29,6 +29,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Fetch ARDB Phnom Penh prices for priority crops not in AMIS
+        # If ARDB is down, keep the ARDB data we already have and carry on with AMIS
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          pip install pdfplumber==0.11.4
+          python -u scripts/ardb.py ${{ github.event.inputs.week }}
       - name: Fetch AMIS prices, check the data and rebuild the page
         run: python scripts/update.py ${{ github.event.inputs.week }}
       - name: Commit if anything changed

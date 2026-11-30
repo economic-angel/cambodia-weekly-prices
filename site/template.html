@@ -125,6 +125,11 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
 .pw-key-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pw-ico.pw-key-ico, .pw-ico.pw-key-ico svg { width: 2.4em; height: 2.4em; }
 .pw-key-ico { font-size: var(--cds-font-size-body); }
+.pw-key.is-priority { border-color: color-mix(in srgb, #2e7d32 35%, var(--color-border-line)); }
+.pw-key-src { font-size: 10.5px; color: var(--color-fg-muted); margin-top: 2px; }
+.pw-key.is-empty { background: var(--color-bg); border-style: dashed; }
+.pw-key-price.pw-key-none { font-size: var(--cds-font-size-body); font-weight: 500; color: var(--color-fg-muted); }
+.pw-key.is-empty .pw-ico { opacity: .55; }
 
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
@@ -172,6 +177,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
   <section class="pw-sec" id="key-items">
     <h2><span data-l="ko" lang="ko">주요 채소 금주 가격</span><span data-l="en" lang="en" hidden>Key vegetables this week</span><span data-l="km" lang="km" hidden>តម្លៃបន្លែសំខាន់ៗ សប្តាហ៍នេះ</span></h2>
     <div class="pw-keys" data-draw="keycards" data-source="cmp"></div>
+    <p class="pw-note"><span data-l="ko" lang="ko">앞의 9개는 AC–바이어 1단계 협약 작물(멜론 제외)입니다. AMIS에 없는 카이란·피망·흰 콜리플라워·고추는 ARDB 프놈펜 시장 일일가격의 주간 평균이며, 노란 콜리플라워·방울토마토는 조사 자료가 없습니다.</span><span data-l="en" lang="en" hidden>The first nine are the crops in the Phase 1 AC–buyer agreement (melon left out). Khmer kale, bell pepper, white cauliflower and chili are not in AMIS, so they show weekly averages of ARDB daily Phnom Penh market prices; yellow cauliflower and cherry tomato are not surveyed by either source.</span><span data-l="km" lang="km" hidden>មុខទំនិញ ៩ ដំបូង ជាដំណាំក្នុងកិច្ចព្រមព្រៀង AC–អ្នកទិញ ដំណាក់កាលទី១ (លើកលែងតែត្រសក់ស្រូវ)។ ដើមខាត់ណា ម្ទេសប្លោក ផ្កាខាត់ណាស និងម្ទេស មិនមានក្នុង AMIS ទេ ដូច្នេះបង្ហាញតម្លៃមធ្យមប្រចាំសប្តាហ៍ ពីតម្លៃប្រចាំថ្ងៃនៃផ្សារភ្នំពេញរបស់ ARDB។ ផ្កាខាត់ណាលឿង និងប៉េងប៉ោះតូច មិនមានទិន្នន័យទេ។</span></p>
   </section>
 
   <section class="pw-sec" id="trend">
@@ -338,7 +344,15 @@ dash.calc('summary', {
 });
 
 (function () {
-  const KEY_ITEMS = ['20003', '20005', '20010', '20008', '20002', '20011'];
+  // Priority crops of the AC–buyer agreement (Phase 1, melon left out: no price source), then the other key vegetables.
+  const KEY_ITEMS = [
+    { amis: '20003' }, { amis: '20010' }, { amis: '20005' },
+    { ardb: 'ardb-kale', icon: 'kale' }, { ardb: 'ardb-bellpepper', icon: 'bellpepper' },
+    { none: { ko: '노란 콜리플라워', en: 'Yellow cauliflower', km: 'ផ្កាខាត់ណាលឿង' }, icon: 'ycauli' },
+    { none: { ko: '방울토마토', en: 'Cherry tomato', km: 'ប៉េងប៉ោះតូច' }, icon: 'tomato' },
+    { ardb: 'ardb-cauliflower', icon: 'cauli' }, { ardb: 'ardb-chili', icon: 'chili' },
+    { amis: '20008' }, { amis: '20002' }, { amis: '20011' },
+  ];
   const LANGS = ['ko', 'en', 'km'];
   const T = {
     wholesale: { ko: '도매', en: 'wholesale', km: 'តម្លៃលក់ដុំ' },
@@ -350,6 +364,10 @@ dash.calc('summary', {
     noUp: { ko: '오른 품목이 없습니다', en: 'No item rose', km: 'គ្មានមុខទំនិញឡើងថ្លៃ' },
     noDown: { ko: '내린 품목이 없습니다', en: 'No item fell', km: 'គ្មានមុខទំនិញចុះថ្លៃ' },
     vsLast: { ko: '전주 대비 ', en: 'vs last week ', km: 'ធៀបសប្តាហ៍មុន ' },
+    ardbSrc: { ko: 'ARDB 프놈펜 시장', en: 'ARDB Phnom Penh markets', km: 'ARDB ផ្សារភ្នំពេញ' },
+    noPrice: { ko: '가격 자료 없음', en: 'No price data', km: 'គ្មានទិន្នន័យតម្លៃ' },
+    noPriceNote: { ko: 'AMIS·ARDB 미조사 품목', en: 'Not surveyed by AMIS or ARDB', km: 'AMIS និង ARDB មិនបានស្ទង់' },
+    priority: { ko: '협약 작물', en: 'Agreement crop', km: 'ដំណាំកិច្ចព្រមព្រៀង' },
     noCompare: { ko: '이 주차에는 전주와 비교할 품목이 없습니다.', en: 'No item can be compared with the previous week here.', km: 'គ្មានមុខទំនិញដែលអាចប្រៀបធៀបនឹងសប្តាហ៍មុនទេ។' },
     failed: { ko: '불러오지 못했습니다', en: 'Failed to load', km: 'មិនអាចផ្ទុកបាន' },
     noSeries: { ko: '이 품목은 선택한 가격 구분의 자료가 없습니다.', en: 'No prices of this type for this item.', km: 'មុខទំនិញនេះគ្មានតម្លៃប្រភេទនេះទេ។' },
@@ -386,6 +404,11 @@ dash.calc('summary', {
     soy: '<ellipse cx="8.5" cy="14" rx="4.2" ry="3.4" transform="rotate(-25 8.5 14)" fill="#e0c27a"/><ellipse cx="15.5" cy="10" rx="4.2" ry="3.4" transform="rotate(-25 15.5 10)" fill="#d4b062"/><path d="M7.3 13.3l2.4-.9M14.3 9.3l2.4-.9" stroke="#8d6e3a" stroke-width="1.1" stroke-linecap="round"/>',
     sesame: '<g fill="#efe3c8" stroke="#b9a77f" stroke-width=".9"><path d="M7 5c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M16 4c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M11.5 11c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M18 13c2 2 2 5 0 7-2-2-2-5 0-7z"/><path d="M5 14c2 2 2 5 0 7-2-2-2-5 0-7z"/></g>',
     corn: '<ellipse cx="13" cy="10.5" rx="4.2" ry="8" transform="rotate(20 13 10.5)" fill="#fbc02d"/><path d="M5 21c1-5 3-8 6.5-9.5M8 22c2.5-3.5 5-5 8.5-5.5" stroke="#7cb342" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M11 5.5l4.5 1.6M10.2 8.6l4.6 1.7M9.6 11.8l4.4 1.6" stroke="#f57f17" stroke-width="1" stroke-linecap="round"/>',
+    kale: '<path d="M12 22V9" stroke="#6a9a3a" stroke-width="2.2" stroke-linecap="round"/><path d="M12 12C7 12 4 8.5 4.5 4.5 9 4.5 12 7.5 12 12zM12 10c4.5 0 7.5-3 7-7-4.5 0-7 3-7 7z" fill="#558b2f"/><path d="M12 12C8.5 10 6.5 7.5 6 5.5M12 10c2.5-1.5 4.5-3.5 5.5-5.5" stroke="#c5e1a5" stroke-width="1" fill="none"/>',
+    bellpepper: '<path d="M12 6.5c-2.6-1.6-6.5-.4-7 3.6-.5 4 1 9.3 3.8 10.7 1.5.8 2.4-.3 3.2-.3s1.7 1.1 3.2.3c2.8-1.4 4.3-6.7 3.8-10.7-.5-4-4.4-5.2-7-3.6z" fill="#43a047"/><path d="M12 6.5V3.5c0-.8.6-1.3 1.6-1.2" stroke="#2e7d32" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M8 9.5c-.8 2-.8 5 .2 7.5" stroke="#a5d6a7" stroke-width="1.2" fill="none" stroke-linecap="round"/>',
+    cauli: '<path d="M4 15c2 5 14 5 16 0-1 4.5-4 7-8 7s-7-2.5-8-7z" fill="#689f38"/><g fill="#f5f0e1" stroke="#d7cfb4" stroke-width=".8"><circle cx="8" cy="12" r="3.6"/><circle cx="16" cy="12" r="3.6"/><circle cx="12" cy="9" r="4"/><circle cx="12" cy="14" r="3.4"/></g>',
+    ycauli: '<path d="M4 15c2 5 14 5 16 0-1 4.5-4 7-8 7s-7-2.5-8-7z" fill="#689f38"/><g fill="#f6d55c" stroke="#d4a72c" stroke-width=".8"><circle cx="8" cy="12" r="3.6"/><circle cx="16" cy="12" r="3.6"/><circle cx="12" cy="9" r="4"/><circle cx="12" cy="14" r="3.4"/></g>',
+    chili: '<path d="M6 7c-1.5 5 2 12 14.5 13.5C12 17 9.5 12 9 7.5 8.7 5.5 6.5 5.4 6 7z" fill="#e53935"/><path d="M7.5 6.5C7.3 4.5 6 3 4 2.5" stroke="#43a047" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M8 9c.6 3.5 2.6 6.7 6 9" stroke="#ef9a9a" stroke-width="1.1" fill="none" stroke-linecap="round"/>',
     rubber: '<path d="M12 2.5C9 7.5 6 11 6 15a6 6 0 0012 0c0-4-3-7.5-6-12.5z" fill="#eeeeee" stroke="#9e9e9e" stroke-width="1.2"/><path d="M9 15.5a3 3 0 002.5 3" stroke="#bdbdbd" stroke-width="1.3" fill="none" stroke-linecap="round"/>',
   };
   const ICON_OF = { '20002': 'gourd', '20003': 'cabbage', '20005': 'cucumber', '20008': 'lettuce', '20010': 'tomato', '20011': 'longbean', '20017': 'root', '20021': 'root', '20030': 'papaya', '20031': 'lemongrass', '60009': 'avocado', '60011': 'passion', '60012': 'soursop', '14001': 'pepper', '14020': 'pepper', '14002': 'cashew', '14013': 'cashew', '14003': 'peanut', '14005': 'beans', '14008': 'soy', '14006': 'sesame', '14009': 'corn', '14016': 'corn', '14018': 'corn', '15014': 'rubber', '15016': 'rubber' };
@@ -497,22 +520,54 @@ dash.calc('summary', {
   dash.draw('uplist', udList(1));
   dash.draw('downlist', udList(-1));
 
+  const svgIcon = (k) => { const s = document.createElement('span'); s.className = 'pw-ico pw-key-ico'; s.setAttribute('aria-hidden', 'true');
+    s.innerHTML = '<svg viewBox="0 0 24 24" width="1em" height="1em" focusable="false">' + ICON_SVG[k] + '</svg>'; return s; };
+  const ardbRow = (code) => {
+    const a = dash.data('ardb'); const wi = weekInfo();
+    if (a.status !== 'ok' || !wi) return null;
+    const type = params().type === '소매' ? '소매' : '도매';
+    const rows = (a.data || []).filter((r) => r.code === code && r.type === type);
+    const cur = rows.find((r) => r.week === wi.week);
+    const prevWeek = wi.i > 0 ? wi.weeks[wi.i - 1] : null;
+    const prev = prevWeek ? rows.find((r) => r.week === prevWeek) : null;
+    const any = (a.data || []).find((r) => r.code === code);
+    if (!any) return null;
+    const pct = cur && prev && prev.price > 0 ? Math.round((cur.price / prev.price - 1) * 1000) / 10 : null;
+    return { item: any.item, item_en: any.item_en, item_km: any.item_km, cur: cur ? cur.price : null, wow: pct };
+  };
   dash.draw('keycards', (box) => {
     const c = dash.data('cmp');
     box.replaceChildren();
     if (c.status !== 'ok') return;
-    for (const code of KEY_ITEMS) {
-      const r = (c.data || []).find((x) => x.code === code);
-      if (!r) continue;
-      const card = document.createElement('div'); card.className = 'pw-key';
-      const chg = document.createElement('span'); chg.className = 'pw-key-chg';
-      chg.append(tr('vsLast'), span(fp(r.wow), { 'data-source': 'cmp', 'data-field': 'wow', 'data-where': 'key=' + enc(r.key) }, cls(r.wow)));
+    for (const k of KEY_ITEMS) {
+      const pri = KEY_ITEMS.indexOf(k) < 9;
+      const card = document.createElement('div'); card.className = 'pw-key' + (pri ? ' is-priority' : '');
       const top = document.createElement('div'); top.className = 'pw-key-top';
       const info = document.createElement('div'); info.className = 'pw-key-info';
-      info.append(span(itemName(r), {}, 'pw-key-name'), span(fmt(r.cur), { 'data-source': 'cmp', 'data-field': 'cur', 'data-where': 'key=' + enc(r.key) }, 'pw-key-price'));
-      top.append(info);
-      const ic = iconFor(r.code); if (ic) { ic.classList.add('pw-key-ico'); top.append(ic); }
+      const chg = document.createElement('span'); chg.className = 'pw-key-chg';
+      let ic = null;
+      if (k.amis) {
+        const r = (c.data || []).find((x) => x.code === k.amis);
+        if (!r) continue;
+        info.append(span(itemName(r), {}, 'pw-key-name'), span(fmt(r.cur), { 'data-source': 'cmp', 'data-field': 'cur', 'data-where': 'key=' + enc(r.key) }, 'pw-key-price'));
+        chg.append(tr('vsLast'), span(fp(r.wow), { 'data-source': 'cmp', 'data-field': 'wow', 'data-where': 'key=' + enc(r.key) }, cls(r.wow)));
+        ic = iconFor(r.code); if (ic) ic.classList.add('pw-key-ico');
+      } else if (k.ardb) {
+        const r = ardbRow(k.ardb);
+        if (!r) continue;
+        info.append(span(itemName(r), {}, 'pw-key-name'), span(fmt(r.cur), {}, 'pw-key-price'));
+        chg.append(tr('vsLast'), span(fp(r.wow), {}, cls(r.wow)));
+        card.classList.add('is-ardb');
+        ic = svgIcon(k.icon);
+      } else {
+        info.append(span(k.none[lang()], {}, 'pw-key-name'), span(tr('noPrice'), {}, 'pw-key-price pw-key-none'));
+        chg.append(tr('noPriceNote'));
+        card.classList.add('is-empty');
+        ic = svgIcon(k.icon);
+      }
+      top.append(info); if (ic) top.append(ic);
       card.append(top, chg);
+      if (k.ardb) card.append(span('ⓘ ' + tr('ardbSrc'), {}, 'pw-key-src'));
       box.append(card);
     }
   });

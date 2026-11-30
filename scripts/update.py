@@ -199,7 +199,10 @@ def main():
         json.dump(report, f, ensure_ascii=False, indent=2)
 
     tpl = open(os.path.join(ROOT, "site", "template.html"), encoding="utf-8").read()
-    data = json.dumps({"weekly": weekly, "monthly": monthly}, ensure_ascii=False, separators=(",", ":"))
+    ardb_path = os.path.join(ROOT, "data", "ardb.json")
+    ardb = json.load(open(ardb_path, encoding="utf-8")) if os.path.exists(ardb_path) else []
+    ardb = [r for r in ardb if r["week"] <= anchor.isoformat()]  # complete weeks only, same as AMIS
+    data = json.dumps({"weekly": weekly, "monthly": monthly, "ardb": ardb}, ensure_ascii=False, separators=(",", ":"))
     km_date = f"{''.join(KM_DIGITS[int(c)] for c in str(today.day))} ខែ{KM_MONTHS[today.month - 1]} ឆ្នាំ{''.join(KM_DIGITS[int(c)] for c in str(today.year))}"
     html = (tpl.replace("/*PW_DATA*/null", data)
                .replace("/*DATE_KO*/", today.isoformat())
