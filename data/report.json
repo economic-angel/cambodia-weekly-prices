@@ -2,7 +2,7 @@
   "week": "2026-11-30",
   "week_label": "12월 1주",
   "week_end": "2026-12-06",
-  "priced_series": 53,
+  "priced_series": 56,
   "series": 65,
   "thresholds": {
     "wow_pct": 30.0,
@@ -18,11 +18,6 @@
   ],
   "issues": {
     "missing": [
-      {
-        "item": "카사바(건조) (도매)",
-        "last_priced_week": "2026-11-23",
-        "last_price": 830
-      },
       {
         "item": "아보카도 (소매)",
         "last_priced_week": "2026-11-23",
@@ -67,16 +62,6 @@
         "item": "벼 크롭01(생벼) (도매)",
         "last_priced_week": "2026-11-23",
         "last_price": 1080
-      },
-      {
-        "item": "옥수수 이삭(생) (도매)",
-        "last_priced_week": "2026-11-23",
-        "last_price": 630
-      },
-      {
-        "item": "옥수수 알곡(생) (도매)",
-        "last_priced_week": "2026-11-23",
-        "last_price": 860
       }
     ],
     "spike": [
@@ -130,13 +115,6 @@
         "days": 2
       },
       {
-        "item": "벼 스라응에(생벼) (도매)",
-        "prev": 630,
-        "cur": 900,
-        "change": 42.9,
-        "days": 1
-      },
-      {
         "item": "흑후추 1등급 (소매)",
         "prev": 24000,
         "cur": 34000,
@@ -156,6 +134,13 @@
         "cur": 4000,
         "change": 33.3,
         "days": 1
+      },
+      {
+        "item": "옥수수 이삭(생) (도매)",
+        "prev": 630,
+        "cur": 425,
+        "change": -32.5,
+        "days": 2
       }
     ],
     "normal_gap": [
@@ -236,5 +221,5 @@
       "벼 스라응에(생벼) (도매)"
     ]
   },
-  "issue_count": 29
+  "issue_count": 26
 }
