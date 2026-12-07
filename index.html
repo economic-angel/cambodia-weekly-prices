@@ -242,7 +242,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
     <summary><span data-l="ko" lang="ko">용어와 자료 기준</span><span data-l="en" lang="en" hidden>Definitions and data</span><span data-l="km" lang="km" hidden>និយមន័យ និងទិន្នន័យ</span></summary>
     <ul>
 <li><span data-l="ko" lang="ko">자료: CAMAGRIMARKET / AMIS(캄보디아 농림수산부 농업시장정보서비스)의 품목별 일일 가격. 시장·지역 구분이 없는 전국 대표 시세입니다.</span><span data-l="en" lang="en" hidden>Source: daily prices by item from CAMAGRIMARKET / AMIS, the Agricultural Market Information Service of the Ministry of Agriculture, Forestry and Fisheries. These are national reference prices with no market or province breakdown.</span><span data-l="km" lang="km" hidden>ប្រភព៖ តម្លៃប្រចាំថ្ងៃតាមមុខទំនិញ ពី CAMAGRIMARKET / AMIS (សេវាព័ត៌មានទីផ្សារកសិកម្ម ក្រសួងកសិកម្ម រុក្ខាប្រមាញ់ និងនេសាទ)។ ជាតម្លៃយោងថ្នាក់ជាតិ មិនបែងចែកតាមទីផ្សារ ឬខេត្តទេ។</span></li>
-<li><span data-l="ko" lang="ko">주차: 월요일에 시작하는 한 주이며, 월요일이 속한 달로 "N월 M주"를 붙입니다.</span><span data-l="en" lang="en" hidden>Weeks run Monday to Sunday and are named after the month of their Monday (for example, Nov W2).</span><span data-l="km" lang="km" hidden>សប្តាហ៍ចាប់ពីថ្ងៃច័ន្ទដល់ថ្ងៃអាទិត្យ ហើយដាក់ឈ្មោះតាមខែនៃថ្ងៃច័ន្ទ។</span></li>
+<li><span data-l="ko" lang="ko">주차: 월요일에 시작하는 한 주이며, 일요일(주의 마지막 날)이 속한 달로 "N월 M주"를 붙입니다.</span><span data-l="en" lang="en" hidden>Weeks run Monday to Sunday and are named after the month of their Sunday, the last day of the week (for example, 30 Nov–6 Dec is Dec W1).</span><span data-l="km" lang="km" hidden>សប្តាហ៍ចាប់ពីថ្ងៃច័ន្ទដល់ថ្ងៃអាទិត្យ ហើយដាក់ឈ្មោះតាមខែនៃថ្ងៃអាទិត្យ។</span></li>
 <li><span data-l="ko" lang="ko">이번 달 평균: 선택한 주가 속한 달의 조사가격 평균(이번 달은 가장 최근 마감된 주의 일요일까지). 전월 평균은 그 전달 전체 평균입니다.</span><span data-l="en" lang="en" hidden>Month average: the average of prices collected in the month of the selected week (the current month runs to the Sunday of the latest complete week). Last month average covers the whole previous month.</span><span data-l="km" lang="km" hidden>មធ្យមខែនេះ៖ មធ្យមតម្លៃក្នុងខែនៃសប្តាហ៍ដែលបានជ្រើស (ខែបច្ចុប្បន្នគិតដល់ថ្ងៃអាទិត្យ នៃសប្តាហ៍ចុងក្រោយដែលបានបញ្ចប់)។ មធ្យមខែមុន គិតពេញមួយខែមុន។</span></li>
 <li><span data-l="ko" lang="ko">전년 동주: 1년 전 같은 주차(ISO 주 번호)의 평균가격입니다.</span><span data-l="en" lang="en" hidden>Same week last year: the average price in the same ISO week one year earlier.</span><span data-l="km" lang="km" hidden>សប្តាហ៍ដូចគ្នាឆ្នាំមុន៖ តម្លៃមធ្យមនៃសប្តាហ៍ដូចគ្នា (លេខសប្តាហ៍ ISO) កាលពីមួយឆ្នាំមុន។</span></li>
 <li><span data-l="ko" lang="ko">평년: 최근 5년 같은 주차 가격 중 최고·최저를 뺀 3년 평균. 5년 자료가 다 없으면 있는 해의 평균입니다.</span><span data-l="en" lang="en" hidden>5-year normal: the average of the same week over the last five years, leaving out the highest and lowest. Where fewer years exist, the average of those years.</span><span data-l="km" lang="km" hidden>មធ្យម៥ឆ្នាំ៖ មធ្យមនៃសប្តាហ៍ដូចគ្នាក្នុងរយៈពេល៥ឆ្នាំចុងក្រោយ ដោយដកតម្លៃខ្ពស់បំផុត និងទាបបំផុតចេញ។ បើមានទិន្នន័យតិចជាង៥ឆ្នាំ គឺមធ្យមនៃឆ្នាំដែលមាន។</span></li>
@@ -315,7 +315,7 @@ html,body { margin:0; background:var(--color-bg); color:var(--color-fg); font-si
     }
     const mon = new Map(monthly.filter((r) => r.type === type).map((r) => [r.key + '@' + r.month, r.price]));
     const pct = (a, b) => (a != null && b != null && b > 0 ? Math.round((a / b - 1) * 1000) / 10 : null);
-    const month = week.slice(0, 7);
+    const month = (() => { const s = new Date(week + 'T00:00:00Z'); s.setUTCDate(s.getUTCDate() + 6); return s.toISOString().slice(0, 7); })();
     const [y, m] = month.split('-').map(Number);
     const prevMonth = m === 1 ? (y - 1) + '-12' : y + '-' + String(m - 1).padStart(2, '0');
     const out = [];
@@ -427,7 +427,7 @@ dash.calc('summary', {
   const catName = (c) => (CAT[c] ? CAT[c][lang()] : c);
   const itemName = (r) => (lang() === 'en' ? r.item_en : lang() === 'km' ? r.item_km : r.item) || r.item;
   const weekLabel = (w, short) => {
-    const d = new Date(w + 'T00:00:00Z'); const m = d.getUTCMonth(); const n = Math.floor((d.getUTCDate() - 1) / 7) + 1;
+    const d = new Date(w + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 6); const m = d.getUTCMonth(); const n = Math.floor((d.getUTCDate() - 1) / 7) + 1;
     if (lang() === 'en') return MON.en[m] + ' W' + n;
     if (lang() === 'km') return short ? KMD(m + 1) + '/' + KMD(n) : 'សប្តាហ៍ទី' + KMD(n) + ' ខែ' + MON.km[m];
     return short ? (m + 1) + '/' + n + '주' : (m + 1) + '월 ' + n + '주';

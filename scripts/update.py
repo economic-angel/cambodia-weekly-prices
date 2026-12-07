@@ -50,7 +50,9 @@ def iso_key(d):
 
 
 def week_label(monday):
-    return f"{monday.month}월 {(monday.day - 1) // 7 + 1}주"
+    """Weeks are named after the month of their Sunday (the last day), e.g. 30 Nov-6 Dec 2026 is 12월 1주."""
+    sunday = monday + dt.timedelta(days=6)
+    return f"{sunday.month}월 {(sunday.day - 1) // 7 + 1}주"
 
 
 # Thresholds for the weekly data check
@@ -175,7 +177,7 @@ def main():
                 if len(vs) == 5:
                     vs = sorted(vs)[1:-1]
                 weekly.append({"key": key, "code": m["code"], "cat": m["cat"], "item": KO.get(m["code"], m["en"]), "item_en": m["en"], "type": sko,
-                               "week": w.isoformat(), "week_label": week_label(w), "week_month": w.strftime("%Y-%m"), "price": cur[i],
+                               "week": w.isoformat(), "week_label": week_label(w), "week_month": (w + dt.timedelta(days=6)).strftime("%Y-%m"), "price": cur[i],
                                "last_year": av((y - 1, n)), "normal": jround(sum(vs) / len(vs)) if vs else None,
                                "days": len(wk.get(keys[i], [])), "order": order[m["code"]], "item_km": m["km"]})
             for k in sorted(mo):
